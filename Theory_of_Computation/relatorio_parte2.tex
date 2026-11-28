@@ -1,0 +1,248 @@
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{geometry}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=black, urlcolor=blue}
+
+\title{}
+\author{}
+\date{}
+
+\begin{document}
+
+% ============ FOLHA DE ROSTO ============
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+    \begin{center}
+        \vspace*{1cm}
+        \Large\textbf{Universidade Federal do Rio Grande do Sul}\\[0.2cm]
+        \large Instituto de Informática\\
+        \large Departamento de Informática Teórica\\[0.4cm]
+        \large INF05005 -- Teoria da Computação I\\
+        \large Prof. Álvaro Guglielmin Becker\\
+        \large 2026/2\\[3cm]
+
+        \Huge\textbf{Trabalho Prático -- Parte 2}\\[0.5cm]
+        \LARGE Linguagem Livre de Contexto para a\\
+        \Large \textit{Operação de um Veículo com Câmbio Manual}\\[4cm]
+
+        \Large\textbf{Integrantes do Grupo:}\\[0.5cm]
+        \large
+        \begin{tabular}{ll}
+            André Schaidhauer Luckmann & -- Cartão UFRGS: 00601117 \\
+            Arthur Von Groll dos Santos & -- Cartão UFRGS: 00602432 \\
+            Gabriel Felipe Kellermann & -- Cartão UFRGS: 00591164 \\
+        \end{tabular}
+
+        \vfill
+        \large Porto Alegre\\
+        \large \today
+    \end{center}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+% ============ 1. CENÁRIO E MODIFICAÇÕES ============
+\section{Cenário e Modificações}
+
+Na Parte 1, modelamos a operação de um automóvel com câmbio manual como uma linguagem regular. Os estados do AFD representavam as etapas de partida, condução, frenagem e desligamento. Os símbolos descrevem comandos como pressionar a embreagem, acelerar e trocar de marcha.
+
+Nesta etapa, mantemos o fluxo de comandos e usamos a pilha para registrar o câmbio. O carro começa desligado e em ponto morto, que corresponde à pilha vazia. Cada subida de marcha empilha um marcador $F$ e cada descida remove um $F$. A ré usa o marcador $R$ e só pode ser selecionada a partir do neutro.
+
+Para encerrar o percurso, o motorista deve voltar ao neutro antes de estacionar. O modelo não fixa um máximo de marchas, então permite qualquer quantidade de subidas. A pilha é utilizada para verificar o balanceamento entre subidas e descidas.
+
+\subsection{Marcha à ré}
+
+Outra modificação que foi feita é que agora o símbolo \texttt{r} seleciona a ré apenas quando o câmbio está no neutro, empilhando o marcador $R$. Ao sair da ré, \texttt{s} remove $R$ e retorna ao neutro. O motorista pode então parar ou usar outro \texttt{s} para engatar a primeira marcha. A pilha não permite descer da ré com \texttt{d}.
+
+% ============ 2. ALFABETO ============
+\section{Alfabeto}
+
+Removemos o símbolo \texttt{n}, que antes representava uma ação explícita de colocar o câmbio em ponto morto. Agora, o neutro é identificado pela pilha vazia. O alfabeto tem oito símbolos:
+
+\begin{center}
+\begin{tabular}{|c|l|p{8.2cm}|}
+    \hline
+    \textbf{Símbolo} & \textbf{Comando} & \textbf{Descrição} \\
+    \hline
+    \texttt{i} & Ignição & Liga ou desliga o motor conforme o estado do veículo. \\
+    \texttt{e} & Embreagem & Pressiona ou solta o pedal da embreagem. \\
+    \texttt{a} & Acelerador & Pressiona ou solta o pedal do acelerador. \\
+    \texttt{f} & Freio de pé & Pressiona ou solta o pedal de freio. \\
+    \texttt{m} & Freio de mão & Puxa ou solta o freio de estacionamento. \\
+    \texttt{r} & Marcha à ré & Seleciona a ré a partir do neutro. \\
+    \texttt{s} & Subir marcha & Engata a primeira ou sobe uma marcha; após a ré, retorna ao neutro. \\
+    \texttt{d} & Descer marcha & Desce uma marcha à frente; não pode reduzir abaixo do neutro. \\
+    \hline
+\end{tabular}
+\end{center}
+
+Formalmente,
+\[
+\Sigma = \{i,e,a,f,m,r,s,d\}, \qquad |\Sigma|=8.
+\]
+
+% ============ 3. AUTÔMATO COM PILHA ============
+\section{Autômato com Pilha}
+
+O autômato ainda preserva os estados $q_0$ a $q_{14}$ da Parte 1. A pilha começa vazia e registra o estado do câmbio: cada $F$ representa uma subida à frente, e $R$ representa a ré. Quando a pilha está vazia, o câmbio está no neutro.
+
+\subsection{Definição formal}
+
+Definimos o autômato com pilha como $P=(\Sigma,Q,\delta,q_0,F_P,V)$, onde:
+\begin{itemize}
+    \item $Q=\{q_0,q_1,\ldots,q_{14},q_f\}$;
+    \item $V=\{F,R\}$;
+    \item Estado inicial $q_0$, pilha inicial vazia e estados finais $F_P=\{q_f\}$;
+    \item $\delta:Q\times(\Sigma\cup\{\varepsilon,?\})\times(V\cup\{\varepsilon,?\})\to 2^{Q\times V^*}$ é a função parcial de transição;
+    \item $\varepsilon$ indica ausência de leitura ou escrita;
+    \item $?$ testa se a fita terminou, na posição de leitura da fita, ou se a pilha está vazia, na posição de leitura da pilha. $?$ não pertence ao alfabeto da linguagem;
+
+\end{itemize}
+
+ A transição \[\delta(q_0,?,?)=\{(q_f,\varepsilon)\}\] aceita somente quando toda a entrada foi lida e o câmbio voltou ao neutro.
+
+\subsection{Operações da pilha}
+
+As operações abaixo valem para cada ocorrência de \texttt{s}, \texttt{d} ou \texttt{r} nos estados que permitem troca de marcha. As demais transições preservam a pilha. Lembrando que a leitura do topo de pilha consome (remove do topo da pilha) o símbolo lido.
+
+\begin{center}
+\begin{tabular}{|c|c|c|p{6.5cm}|}
+    \hline
+    \textbf{Fita} & \shortstack{\textbf{Lê Topo da}\\\textbf{Pilha}} & \shortstack{\textbf{Escreve Topo da}\\\textbf{Pilha}} & \textbf{Interpretação} \\
+    \hline
+    \texttt{s} & $?$ & $F$ & Sai do neutro e engata a primeira. \\
+    \texttt{s} & $F$ & $FF$ & Sobe uma marcha à frente. \\
+    \texttt{d} & $F$ & $\varepsilon$ & Desce uma marcha. \\
+    \texttt{r} & $?$ & $R$ & Engata a ré a partir do neutro. \\
+    \texttt{s} & $R$ & $\varepsilon$ & Sai da ré e retorna ao neutro. \\
+    \hline
+\end{tabular}
+\end{center}
+
+Na coluna Pilha lida, ler um símbolo do topo remove-o antes da escrita. Assim, $F\to FF$ empilha um novo $F$ e repõe o $F$ anterior. O teste $?$ verifica se a pilha está vazia sem consumir marcador. As combinações não listadas não têm transição. Em resumo, \texttt{d} só pode ser lido quando o topo é $F$, e \texttt{r} só seleciona a ré com a pilha vazia. Depois de ler \texttt{r s}, outro \texttt{s} empilha $F$ e seleciona a primeira marcha.
+
+\subsection{Controle finito}
+
+A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ significa ler e remover o topo $A$ e escrever $\alpha$; $\varepsilon\to\varepsilon$ significa não ler nem escrever na pilha, não consumindo um símbolo da fita. O teste $?\to\varepsilon$ exige pilha vazia. As trocas usam as operações detalhadas na tabela anterior.
+
+\begin{center}
+\small
+\begin{longtable}{|>{\centering\arraybackslash}p{0.8cm}|>{\centering\arraybackslash}p{1.1cm}|>{\centering\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.6cm}|}
+    \hline
+    \textbf{De} & \textbf{Lê} & \textbf{Para} & \textbf{Pilha (lê $\to$ escreve)} & \textbf{Interpretação} \\
+    \hline
+    \endhead
+    $q_0$ & \texttt{e} & $q_1$ & $?\to\varepsilon$ & Pressiona a embreagem. \\
+    $q_1$ & \texttt{e} & $q_0$ & $?\to\varepsilon$ & Solta a embreagem e desiste da partida. \\
+    $q_1$ & \texttt{i} & $q_2$ & $?\to\varepsilon$ & Liga o motor em neutro. \\
+    $q_2$ & \texttt{i} & $q_1$ & $?\to\varepsilon$ & Desliga o motor antes de engatar. \\
+    $q_2$ & \texttt{e} & $q_{14}$ & $?\to\varepsilon$ & Solta a embreagem em neutro. \\
+    $q_2$ & \texttt{s,r} & $q_3$ & \texttt{s}: $?\to F$; \texttt{r}: $?\to R$ & Engata a primeira ou a ré. \\
+    $q_3$ & \texttt{m} & $q_4$ & $F\to F$ ou $R\to R$ & Solta o freio de mão com a primeira ou a ré engatada. \\
+    $q_4$ & \texttt{m} & $q_3$ & $F\to F$ ou $R\to R$ & Puxa o freio de mão. \\
+    $q_4$ & \texttt{a} & $q_5$ & $F\to F$ ou $R\to R$ & Pressiona o acelerador. \\
+    $q_5$ & \texttt{a} & $q_4$ & $F\to F$ ou $R\to R$ & Solta o acelerador. \\
+    $q_5$ & \texttt{e} & $q_6$ & $F\to F$ ou $R\to R$ & Solta a embreagem e inicia o movimento. \\
+    $q_6$ & \texttt{a} & $q_7$ & $\varepsilon\to\varepsilon$ & Tira o pé do acelerador. \\
+    $q_7$ & \texttt{a} & $q_6$ & $\varepsilon\to\varepsilon$ & Volta a acelerar. \\
+    $q_7$ & \texttt{e} & $q_8$ & $\varepsilon\to\varepsilon$ & Pressiona a embreagem para trocar. \\
+    $q_8$ & \texttt{e} & $q_7$ & $F\to F$ ou $R\to R$ & Solta a embreagem sem trocar. \\
+    $q_8$ & \texttt{s,d,r} & $q_9$ & Aplica a operação correspondente da pilha & Troca marcha durante a condução. \\
+    $q_9$ & \texttt{s,d,r} & $q_9$ & Aplica a operação correspondente da pilha & Faz outra troca com a embreagem pressionada. \\
+    $q_9$ & \texttt{e} & $q_7$ & $F\to F$ ou $R\to R$ & Solta a embreagem após a troca. \\
+    $q_7$ & \texttt{f} & $q_{10}$ & $\varepsilon\to\varepsilon$ & Pressiona o freio de pé. \\
+    $q_{10}$ & \texttt{f} & $q_7$ & $\varepsilon\to\varepsilon$ & Solta o freio de pé. \\
+    $q_{10}$ & \texttt{e} & $q_{11}$ & $\varepsilon\to\varepsilon$ & Pressiona a embreagem durante a frenagem. \\
+    $q_{11}$ & \texttt{e} & $q_{10}$ & $\varepsilon\to\varepsilon$ & Solta a embreagem. \\
+    $q_{11}$ & \texttt{f} & $q_8$ & $F\to F$ ou $R\to R$ & Retoma a condução após a frenagem. \\
+    $q_{11}$ & \texttt{d} & $q_{11}$ & $F\to\varepsilon$ & Desce marchas enquanto freia. \\
+    $q_{11}$ & \texttt{s} & $q_{11}$ & Aplica a operação de \texttt{s} da tabela da pilha & Sai da ré, sobe uma marcha ou engata a primeira. \\
+    $q_{11}$ & $\varepsilon$ & $q_{12}$ & $?\to\varepsilon$ & Prossegue ao estacionamento em neutro. \\
+    $q_{12}$ & \texttt{s,r} & $q_{11}$ & \texttt{s}: $?\to F$; \texttt{r}: $?\to R$ & Seleciona uma marcha para retomar. \\
+    $q_{12}$ & \texttt{m} & $q_{13}$ & $?\to\varepsilon$ & Puxa o freio de mão em neutro. \\
+    $q_{13}$ & \texttt{m} & $q_{12}$ & $?\to\varepsilon$ & Solta o freio de mão. \\
+    $q_{13}$ & \texttt{f} & $q_2$ & $?\to\varepsilon$ & Solta o freio de pé. \\
+    $q_{14}$ & \texttt{e} & $q_2$ & $?\to\varepsilon$ & Pressiona a embreagem novamente. \\
+    $q_{14}$ & \texttt{i} & $q_0$ & $?\to\varepsilon$ & Desliga o motor em neutro. \\
+    $q_0$ & $?$ & $q_f$ & $?\to\varepsilon$ & Aceita a palavra. \\
+    \hline
+\end{longtable}
+\end{center}
+
+\subsection{Diagrama de Estados do AP}
+O diagrama abaixo representa o AP. Feito no JFLAP com a notação vista em aula, logo não compila no JFLAP.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{AP.png}
+\end{figure}
+
+% ============ 4. PALAVRAS E MUDANÇAS DE ACEITAÇÃO ============
+\section{Palavras e Mudanças de Aceitação}
+
+\subsection{Palavra aceita pela nova linguagem}
+
+Considere a palavra
+\[
+w_{\mathrm{nova}}=e\;i\;s\;m\;a\;e\;a\;e\;s\;e\;a\;a\;f\;e\;d\;d\;m\;f\;e\;i.
+\]
+O motorista liga o carro, engata a primeira, solta o freio de mão e inicia o movimento. Em seguida, pressiona a embreagem, sobe uma marcha e volta a acelerar. Durante a frenagem, pressiona a embreagem e desce duas marchas até o neutro; então estaciona e desliga o motor. A pilha percorre
+\[
+\varepsilon\;\longrightarrow\;F\;\longrightarrow\;FF\;\longrightarrow\;F\;\longrightarrow\;\varepsilon.
+\]
+O AP aceita a palavra: o primeiro \texttt{s} empilha $F$, o segundo empilha outro $F$, e cada \texttt{d} remove um deles. Com a pilha vazia, o AP permite o estacionamento e o retorno ao estado final. O AFD da Parte 1 rejeita a palavra no primeiro \texttt{d}: após \texttt{e} durante a frenagem, ele está em $q_{11}$, que não possui transição por \texttt{d} (apenas por \texttt{e}, \texttt{f} e \texttt{n}).
+
+\subsection{Palavra antes aceita e agora rejeitada}
+
+Na Parte 1, o AFD aceitava a palavra
+\[
+w_{\mathrm{antiga}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;n\;m\;f\;e\;i.
+\]
+Nessa sequência, \texttt{n} colocava o câmbio em ponto morto antes do estacionamento. A Parte 2 removeu \texttt{n} do alfabeto, portanto $w_{\mathrm{antiga}}\notin\Sigma_2^*$ e, consequentemente, $w_{\mathrm{antiga}}\notin L_2$.
+
+O mesmo percurso usa agora a descida explícita da primeira marcha:
+\[
+w_{\mathrm{neutro}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;d\;m\;f\;e\;i.
+\]
+O símbolo \texttt{d} remove $F$ da pilha e leva o câmbio ao neutro, permitindo o estacionamento. Assim, a sequência antiga deixou de ser palavra da linguagem, enquanto sua nova codificação pertence a $L_2$.
+
+\subsection{Ré e retorno ao neutro}
+
+Com o câmbio no neutro, \texttt{r} empilha $R$ e seleciona a ré; o \texttt{s} seguinte remove $R$ e retorna ao neutro. Outro \texttt{s} empilha $F$ e seleciona a primeira marcha. A pilha percorre $\varepsilon\to R\to\varepsilon\to F$, conforme as transições do AP.
+
+
+% ============ 5. NÃO REGULARIDADE ============
+\section{Prova de Não Regularidade}
+
+Como o AP reconhece $L_2$, temos $L_2$ livre de contexto. Provamos que $L_2$ não é regular pelo Lema do Bombeamento para linguagens regulares.
+
+Suponha que $L_2$ seja regular e seja $p$ seu comprimento de bombeamento. Escolhemos a palavra
+\[
+w=e\,i\,s^p\,m\,a\,e\,a\,f\,e\,d^p\,m\,f\,e\,i\in L_2.
+\]
+Ela empilha $p$ marcadores $F$ antes de iniciar o percurso e remove os mesmos $p$ marcadores durante a frenagem.
+Para qualquer decomposição $w=xyz$ com $|xy|\leq p$ e $|y|\geq 1$, o trecho $y$ está no prefixo $eis^*$. Se $y$ contém \texttt{e} ou \texttt{i}, removê-lo quebra o prefixo de partida e $xy^0z\notin L_2$. Se $y$ contém apenas \texttt{s}, removê-lo deixa menos subidas que descidas; a pilha fica vazia antes de ler todos os \texttt{d}, então $xy^0z\notin L_2$. Isso contradiz o lema. Logo, $L_2$ não é regular.
+
+Como o AP reconhece $L_2$ e o lema mostra que ela não é regular, $L_2$ é estritamente livre de contexto.
+
+% ============ 6. CONSIDERAÇÕES FINAIS ============
+\section{Considerações Finais}
+
+O relatório mantém o cenário da Parte 1 e representa o neutro pela pilha vazia. Os marcadores $F$ contam as subidas de marcha à frente; $R$ representa a ré. A pilha inicia vazia e não tem limite fixo de tamanho.
+
+O AP mostra que $L_2$ é livre de contexto. O Lema do Bombeamento prova que o balanceamento de subidas e descidas torna $L_2$ não regular. Como o modelo permite qualquer número de subidas, a linguagem contém infinitas palavras.
+
+\end{document}
