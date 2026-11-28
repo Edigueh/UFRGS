@@ -59,18 +59,18 @@
 
 Na Parte 1, modelamos a operação de um automóvel com câmbio manual como uma linguagem regular. Os estados do AFD representavam as etapas de partida, condução, frenagem e desligamento. Os símbolos descrevem comandos como pressionar a embreagem, acelerar e trocar de marcha.
 
-Nesta etapa, mantemos o fluxo de comandos e usamos a pilha para registrar o câmbio. O carro começa desligado e em ponto morto, que corresponde à pilha vazia. Cada subida de marcha empilha um marcador $F$ e cada descida remove um $F$. A ré usa o marcador $R$ e só pode ser selecionada a partir do neutro.
+Nesta etapa, mantemos o fluxo de comandos e usamos a pilha para registrar o câmbio. O carro começa desligado e em ponto morto, que corresponde à pilha vazia. Cada subida à frente empilha um marcador $F$ e cada descida à frente remove um $F$. A ré usa o marcador $R$ e pode ser selecionada por \texttt{d} quando a pilha está vazia, nos estados que permitem engatar uma marcha.
 
 Para encerrar o percurso, o motorista deve voltar ao neutro antes de estacionar. O modelo não fixa um máximo de marchas, então permite qualquer quantidade de subidas. A pilha é utilizada para verificar o balanceamento entre subidas e descidas.
 
 \subsection{Marcha à ré}
 
-Outra modificação que foi feita é que agora o símbolo \texttt{r} seleciona a ré apenas quando o câmbio está no neutro, empilhando o marcador $R$. Ao sair da ré, \texttt{s} remove $R$ e retorna ao neutro. O motorista pode então parar ou usar outro \texttt{s} para engatar a primeira marcha. A pilha não permite descer da ré com \texttt{d}.
+Removemos o símbolo \texttt{r}. Agora, \texttt{d} tem dois usos definidos pelo topo da pilha: com $F$, remove um marcador e desce uma marcha à frente; com a pilha vazia, empilha $R$ e seleciona a ré nos estados que permitem a troca. Como não há transição de \texttt{d} com $R$ no topo, a ré representa uma única marcha. O símbolo \texttt{s} remove $R$ e retorna ao neutro. A partir daí, outro \texttt{s} engata a primeira marcha.
 
 % ============ 2. ALFABETO ============
 \section{Alfabeto}
 
-Removemos o símbolo \texttt{n}, que antes representava uma ação explícita de colocar o câmbio em ponto morto. Agora, o neutro é identificado pela pilha vazia. O alfabeto tem oito símbolos:
+Removemos os símbolos \texttt{n} e \texttt{r}: o primeiro representava uma ação explícita de colocar o câmbio em ponto morto; o segundo selecionava a ré. O neutro agora é identificado pela pilha vazia, e \texttt{d} também seleciona a ré quando a pilha está vazia nos estados que permitem essa troca. O alfabeto tem sete símbolos:
 
 \begin{center}
 \begin{tabular}{|c|l|p{8.2cm}|}
@@ -82,16 +82,15 @@ Removemos o símbolo \texttt{n}, que antes representava uma ação explícita de
     \texttt{a} & Acelerador & Pressiona ou solta o pedal do acelerador. \\
     \texttt{f} & Freio de pé & Pressiona ou solta o pedal de freio. \\
     \texttt{m} & Freio de mão & Puxa ou solta o freio de estacionamento. \\
-    \texttt{r} & Marcha à ré & Seleciona a ré a partir do neutro. \\
     \texttt{s} & Subir marcha & Engata a primeira ou sobe uma marcha; após a ré, retorna ao neutro. \\
-    \texttt{d} & Descer marcha & Desce uma marcha à frente; não pode reduzir abaixo do neutro. \\
+    \texttt{d} & Descer marcha & Desce uma marcha à frente quando há $F$; com a pilha vazia, seleciona a ré nos estados permitidos. \\
     \hline
 \end{tabular}
 \end{center}
 
 Formalmente,
 \[
-\Sigma = \{i,e,a,f,m,r,s,d\}, \qquad |\Sigma|=8.
+\Sigma = \{i,e,a,f,m,s,d\}, \qquad |\Sigma|=7.
 \]
 
 % ============ 3. AUTÔMATO COM PILHA ============
@@ -116,7 +115,7 @@ Definimos o autômato com pilha como $P=(\Sigma,Q,\delta,q_0,F_P,V)$, onde:
 
 \subsection{Operações da pilha}
 
-As operações abaixo valem para cada ocorrência de \texttt{s}, \texttt{d} ou \texttt{r} nos estados que permitem troca de marcha. As demais transições preservam a pilha. Lembrando que a leitura do topo de pilha consome (remove do topo da pilha) o símbolo lido.
+As operações abaixo valem para cada ocorrência de \texttt{s} ou \texttt{d} nos estados que permitem troca de marcha. As demais transições preservam a pilha. A leitura do topo de pilha consome o símbolo lido antes de escrever o novo conteúdo.
 
 \begin{center}
 \begin{tabular}{|c|c|c|p{6.5cm}|}
@@ -126,13 +125,13 @@ As operações abaixo valem para cada ocorrência de \texttt{s}, \texttt{d} ou \
     \texttt{s} & $?$ & $F$ & Sai do neutro e engata a primeira. \\
     \texttt{s} & $F$ & $FF$ & Sobe uma marcha à frente. \\
     \texttt{d} & $F$ & $\varepsilon$ & Desce uma marcha. \\
-    \texttt{r} & $?$ & $R$ & Engata a ré a partir do neutro. \\
+    \texttt{d} & $?$ & $R$ & Engata a ré a partir do neutro, nos estados permitidos. \\
     \texttt{s} & $R$ & $\varepsilon$ & Sai da ré e retorna ao neutro. \\
     \hline
 \end{tabular}
 \end{center}
 
-Na coluna Pilha lida, ler um símbolo do topo remove-o antes da escrita. Assim, $F\to FF$ empilha um novo $F$ e repõe o $F$ anterior. O teste $?$ verifica se a pilha está vazia sem consumir marcador. As combinações não listadas não têm transição. Em resumo, \texttt{d} só pode ser lido quando o topo é $F$, e \texttt{r} só seleciona a ré com a pilha vazia. Depois de ler \texttt{r s}, outro \texttt{s} empilha $F$ e seleciona a primeira marcha.
+Assim, $F\to FF$ empilha um novo $F$ e repõe o $F$ anterior. O teste $?$ verifica se a pilha está vazia sem consumir marcador. As combinações não listadas não têm transição. O símbolo \texttt{d} remove $F$ quando há uma marcha à frente e empilha $R$ quando a pilha está vazia nos estados $q_2$, $q_8$, $q_9$ e $q_{12}$. Não há transição de \texttt{d} com $R$ no topo. Depois de \texttt{d s}, outro \texttt{s} empilha $F$ e seleciona a primeira marcha.
 
 \subsection{Controle finito}
 
@@ -150,7 +149,8 @@ A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ si
     $q_1$ & \texttt{i} & $q_2$ & $?\to\varepsilon$ & Liga o motor em neutro. \\
     $q_2$ & \texttt{i} & $q_1$ & $?\to\varepsilon$ & Desliga o motor antes de engatar. \\
     $q_2$ & \texttt{e} & $q_{14}$ & $?\to\varepsilon$ & Solta a embreagem em neutro. \\
-    $q_2$ & \texttt{s,r} & $q_3$ & \texttt{s}: $?\to F$; \texttt{r}: $?\to R$ & Engata a primeira ou a ré. \\
+    $q_2$ & \texttt{s,d} & $q_3$ & \texttt{s}: $?\to F$; \texttt{d}: $?\to R$ & Engata a primeira ou a ré. \\
+    $q_3$ & \texttt{d} & $q_2$ & $F\to\varepsilon$ & Desce da primeira ao neutro. \\
     $q_3$ & \texttt{m} & $q_4$ & $F\to F$ ou $R\to R$ & Solta o freio de mão com a primeira ou a ré engatada. \\
     $q_4$ & \texttt{m} & $q_3$ & $F\to F$ ou $R\to R$ & Puxa o freio de mão. \\
     $q_4$ & \texttt{a} & $q_5$ & $F\to F$ ou $R\to R$ & Pressiona o acelerador. \\
@@ -160,8 +160,8 @@ A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ si
     $q_7$ & \texttt{a} & $q_6$ & $\varepsilon\to\varepsilon$ & Volta a acelerar. \\
     $q_7$ & \texttt{e} & $q_8$ & $\varepsilon\to\varepsilon$ & Pressiona a embreagem para trocar. \\
     $q_8$ & \texttt{e} & $q_7$ & $F\to F$ ou $R\to R$ & Solta a embreagem sem trocar. \\
-    $q_8$ & \texttt{s,d,r} & $q_9$ & Aplica a operação correspondente da pilha & Troca marcha durante a condução. \\
-    $q_9$ & \texttt{s,d,r} & $q_9$ & Aplica a operação correspondente da pilha & Faz outra troca com a embreagem pressionada. \\
+    $q_8$ & \texttt{s,d} & $q_9$ & Aplica a operação correspondente da pilha & Troca marcha durante a condução. \\
+    $q_9$ & \texttt{s,d} & $q_9$ & Aplica a operação correspondente da pilha & Faz outra troca com a embreagem pressionada. \\
     $q_9$ & \texttt{e} & $q_7$ & $F\to F$ ou $R\to R$ & Solta a embreagem após a troca. \\
     $q_7$ & \texttt{f} & $q_{10}$ & $\varepsilon\to\varepsilon$ & Pressiona o freio de pé. \\
     $q_{10}$ & \texttt{f} & $q_7$ & $\varepsilon\to\varepsilon$ & Solta o freio de pé. \\
@@ -171,7 +171,7 @@ A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ si
     $q_{11}$ & \texttt{d} & $q_{11}$ & $F\to\varepsilon$ & Desce marchas enquanto freia. \\
     $q_{11}$ & \texttt{s} & $q_{11}$ & Aplica a operação de \texttt{s} da tabela da pilha & Sai da ré, sobe uma marcha ou engata a primeira. \\
     $q_{11}$ & $\varepsilon$ & $q_{12}$ & $?\to\varepsilon$ & Prossegue ao estacionamento em neutro. \\
-    $q_{12}$ & \texttt{s,r} & $q_{11}$ & \texttt{s}: $?\to F$; \texttt{r}: $?\to R$ & Seleciona uma marcha para retomar. \\
+    $q_{12}$ & \texttt{s,d} & $q_{11}$ & \texttt{s}: $?\to F$; \texttt{d}: $?\to R$ & Seleciona uma marcha para retomar. \\
     $q_{12}$ & \texttt{m} & $q_{13}$ & $?\to\varepsilon$ & Puxa o freio de mão em neutro. \\
     $q_{13}$ & \texttt{m} & $q_{12}$ & $?\to\varepsilon$ & Solta o freio de mão. \\
     $q_{13}$ & \texttt{f} & $q_2$ & $?\to\varepsilon$ & Solta o freio de pé. \\
@@ -200,11 +200,11 @@ Considere a palavra
 w_{\mathrm{nova}}=e\;i\;s\;m\;a\;e\;a\;e\;s\;e\;a\;a\;f\;e\;d\;d\;m\;f\;e\;i.
 \]
 
-O motorista pressiona a embreagem, liga o carro, engata a primeira, solta o freio de mão, acelera e solta a embreagem. Em seguida, solta o acelerador, pressiona a embreagem, sobe uma marcha, solta a embreagem e volta a acelerar. Após, solta o acelerador e começa a frear. Durante a frenagem, pressiona a embreagem e desce duas marchas até o neutro Então, puxa o freio de mão, solta o freio, solta a embreagem, estaciona e desliga o motor. A pilha percorre
+O motorista pressiona a embreagem, liga o carro, engata a primeira, solta o freio de mão, acelera e solta a embreagem. Em seguida, solta o acelerador, pressiona a embreagem, sobe uma marcha, solta a embreagem e volta a acelerar. Durante a frenagem, pressiona a embreagem e desce duas marchas até o neutro. Então, puxa o freio de mão, solta o freio, solta a embreagem e desliga o motor. A pilha percorre
 \[
 \varepsilon\;\longrightarrow\;F\;\longrightarrow\;FF\;\longrightarrow\;F\;\longrightarrow\;\varepsilon.
 \]
-O AFD da Parte 1 rejeitava a palavra no segundo \texttt{s}, pois $q_3$ não tinha esse laço. O novo AP a aceita. Além disso, agora conseguimos controlar o estado de quando o carro está no ponto neutro a partir do estado pilha, não necessitando de palavras com a letra $n$, para $setar$ o ponto neutro, que agora é indicado pela pilha vazia.
+O AP aceita a palavra porque cada \texttt{s} empilha um marcador $F$ e cada \texttt{d} remove um. O AFD da Parte 1 rejeita a palavra no primeiro \texttt{d}: após a frenagem, ele está em $q_{11}$, que não tem transição por \texttt{d}. No AP, o neutro corresponde à pilha vazia e não exige um símbolo específico como o antigo \texttt{n}.
 
 \subsection{Palavra antes aceita e agora rejeitada}
 
@@ -212,15 +212,15 @@ Na Parte 1, a palavra
 \[
 w_{\mathrm{antigo}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;n\;m\;f\;e\;i
 \]
-era aceita. Ela engata a primeira e usa \texttt{n} para colocar o câmbio em ponto morto. A palavra não pertence a $\Sigma_2^*$, pois a Parte 2 removeu \texttt{n}; ela também não registra a descida da primeira marcha. A palavra correspondente a esse cenário na nova linguagem é
+era aceita. Ela engata a primeira e usa \texttt{n} para colocar o câmbio em ponto morto. Como a Parte 2 removeu \texttt{n} do alfabeto, essa palavra não pertence a $\Sigma_2^*$ nem a $L_2$. A nova linguagem representa o mesmo percurso com a descida explícita da primeira marcha:
 \[
 w_{\mathrm{neutro}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;d\;m\;f\;e\;i,
 \]
-que remove $F$ com \texttt{d} antes de estacionar. Isso nos dá mais poder pois não precisamos ter diferentes símbolos para representar diferentes estados de um mesmo objeto, neste caso, o câmbio. Agora, podemos representar qualquer marcha engatada apenas com subidas e descidas desta, não necessitando de símbolos que representam coisas como "colocar no neutro".
+que remove $F$ com \texttt{d} antes de estacionar. Essa nova palavra pertence a $L_2$.
 
 \subsection{Ré e retorno ao neutro}
 
-A sequência \texttt{r s} leva a pilha de $\varepsilon$ para $R$ e depois retorna a $\varepsilon$. Outro \texttt{s} empilha $F$ e seleciona a primeira marcha. O motorista pode seguir ao desligamento depois de voltar ao neutro.
+No neutro, \texttt{d} empilha $R$ e seleciona a ré; \texttt{s} remove $R$ e retorna ao neutro. Outro \texttt{s} empilha $F$ e seleciona a primeira marcha. A pilha percorre $\varepsilon\to R\to\varepsilon\to F$.
 
 
 % ============ 5. NÃO REGULARIDADE ============

@@ -133,7 +133,7 @@
 		<transition>
 			<from>8</from>
 			<to>9</to>
-			<read>r,?,R</read>
+			<read>d,?,R</read>
 		</transition>
 		<transition>
 			<from>0</from>
@@ -203,12 +203,12 @@
 		<transition>
 			<from>9</from>
 			<to>9</to>
-			<read>r,?,R</read>
+			<read>d,?,R</read>
 		</transition>
 		<transition>
 			<from>2</from>
 			<to>3</to>
-			<read>r,?,R</read>
+			<read>d,?,R</read>
 		</transition>
 		<transition>
 			<from>6</from>
@@ -253,7 +253,7 @@
 		<transition>
 			<from>12</from>
 			<to>11</to>
-			<read>r,?,R</read>
+			<read>d,?,R</read>
 		</transition>
 		<transition>
 			<from>0</from>
@@ -283,7 +283,7 @@
 		<transition>
 			<from>3</from>
 			<to>2</to>
-			<read>r,F,ε</read>
+			<read>d,F,ε</read>
 		</transition>
 		<transition>
 			<from>11</from>
