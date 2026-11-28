@@ -61,7 +61,7 @@ Na Parte 1, modelamos a operação de um automóvel com câmbio manual como uma 
 
 Nesta etapa, mantemos o fluxo de comandos e usamos a pilha para registrar o câmbio. O carro começa desligado e em ponto morto, que corresponde à pilha vazia. Cada subida de marcha empilha um marcador $F$ e cada descida de marcha remove um $F$. A ré usa o marcador $R$ e só pode ser selecionada por \texttt{d} a partir do neutro, ou seja, quando a pilha estiver vazia, nos estados que permitem engatar uma marcha.
 
-Para encerrar o percurso, o motorista deve voltar ao neutro antes de estacionar. O modelo não fixa um máximo de marchas, então permite qualquer quantidade de subidas. A pilha é utilizada para verificar o balanceamento entre subidas e descidas.
+Para encerrar o percurso, o motorista deve voltar ao neutro antes de estacionar. O modelo não fixa um máximo de marchas, então permite qualquer quantidade de subidas. A pilha é utilizada para verificar o balanceamento entre subidas e descidas. Além disso, $q_0$ não é mais um estado final, mas ele apresenta uma transição para o estado final que só acontece com a fita e a pilha estiverem vazias, sem escrever nada na pilha.
 
 \subsection{Marcha à ré}
 
