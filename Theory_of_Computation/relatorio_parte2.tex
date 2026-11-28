@@ -223,16 +223,35 @@ que remove $F$ com \texttt{d} antes de estacionar. Essa nova palavra pertence a 
 % ============ 5. NÃO REGULARIDADE ============
 \section{Prova de Não Regularidade}
 
-Como o AP reconhece $L_2$, temos $L_2$ livre de contexto. Provamos que $L_2$ não é regular pelo Lema do Bombeamento para linguagens regulares.
+Consideremos que o AP apresentado reconheça uma linguagem $L_2$, portanto $L_2$ é livre de contexto. Para provar que ela não é regular, usamos o Lema do Bombeamento para linguagens regulares, com a decomposição $w=xyz$.
 
-Suponha que $L_2$ seja regular e seja $p$ seu comprimento de bombeamento. Escolhemos a palavra
+Isolamos por interseção os percursos cuja variação é o número de subidas e descidas. Considere a linguagem regular
 \[
-w=e\,i\,s^p\,m\,a\,e\,a\,f\,e\,d^p\,m\,f\,e\,i\in L_2.
+\mathcal{R}=\left\{\texttt{eismaeae}\,\texttt{s}^{k}\,\texttt{eaafe}\,\texttt{d}^{\ell}\,\texttt{mfei}\mid k\geq 1,\;\ell\geq 0\right\}.
 \]
-Ela empilha $p$ marcadores $F$ antes de iniciar o percurso e remove os mesmos $p$ marcadores durante a frenagem.
-Para qualquer decomposição $w=xyz$ com $|xy|\leq p$ e $|y|\geq 1$, o trecho $y$ está no prefixo $eis^*$. Se $y$ contém \texttt{e} ou \texttt{i}, removê-lo quebra o prefixo de partida e $xy^0z\notin L_2$. Se $y$ contém apenas \texttt{s}, removê-lo deixa menos subidas que descidas; a pilha fica vazia antes de ler todos os \texttt{d}, então $xy^0z\notin L_2$. Isso contradiz o lema. Logo, $L_2$ não é regular.
+Após ler o prefixo \texttt{eismaeae}, o AP está em $q_8$ com um marcador $F$ na pilha: a ocorrência de \texttt{s} no prefixo engata a primeira marcha. O bloco $\texttt{s}^k$, com $k\geq 1$, leva a $q_9$ com $F^{k+1}$ na pilha, porém para ler \texttt{mfei} e encerrar o percurso, é necessário passar de $q_{11}$ a $q_{12}$ com a pilha vazia. Assim, são necessárias $k+1$ descidas que consumam os $F^{k+1}$ da pilha. Uma descida adicional a partir de $q_{12}$ deixaria $R$ na pilha, sem nenhum \texttt{s} posterior para removê-lo. Assim, considere a seguinte linguagem,
+\[
+K=L_2\cap\mathcal{R}=\left\{\texttt{eismaeae}\,\texttt{s}^{n}\,\texttt{eaafe}\,\texttt{d}^{n+1}\,\texttt{mfei}\mid n\geq 1\right\}.
+\]
+Cada palavra de $K$ tem $n+1$ ocorrências de \texttt{s} e $n+1$ ocorrências de \texttt{d}. Essa igualdade vale para os percursos selecionados por $\mathcal{R}$, nos quais as subidas ocorrem antes das descidas.
 
-Como o AP reconhece $L_2$ e o lema mostra que ela não é regular, $L_2$ é estritamente livre de contexto.
+Suponha, por absurdo, que $L_2$ seja regular. Como as linguagens regulares são fechadas sob interseção, $K$ também seria regular. Pelo Lema do Bombeamento para linguagens regulares, existiria $p\geq 1$ tal que toda palavra $w\in K$ com $|w|\geq p$ admitisse uma decomposição $w=xyz$ em que
+\[
+|xy|\leq p,\qquad |y|\geq 1,\qquad xy^jz\in K\text{ para todo }j\geq 0.
+\]
+Considere a palavra
+\[
+w_p=\texttt{eismaeae}\,\texttt{s}^{p}\,\texttt{eaafe}\,\texttt{d}^{p+1}\,\texttt{mfei}\in K,
+\]
+cujo comprimento é $|w_p|=8+p+5+(p+1)+4=2p+18\geq p$.
+
+Considere qualquer decomposição $w_p=xyz$ com $|xy|\leq p$ e $|y|\geq 1$. Como o prefixo tem oito símbolos e é seguido por $p$ ocorrências de \texttt{s}, o trecho $y$ está contido em $\texttt{eismaeae}\,\texttt{s}^p$ e não alcança o bloco de descidas. Tomamos $j=0$:
+\begin{itemize}
+    \item Se $y$ contém algum símbolo diferente de \texttt{s}, esse símbolo pertence a $\{e,i,m,a\}$. Todas as palavras de $\mathcal{R}$ têm a mesma quantidade de cada um desses símbolos, pois eles ocorrem apenas nos trechos fixos. A remoção de $y$ diminui a quantidade de pelo menos um deles, logo $xy^0z\notin\mathcal{R}$ e, portanto, $xy^0z\notin K$.
+    \item Se $y=\texttt{s}^t$, com $t\geq 1$, a remoção deixa $p+1-t$ ocorrências de \texttt{s} e mantém as $p+1$ ocorrências de \texttt{d}. Como toda palavra de $K$ tem quantidades iguais desses símbolos, $xy^0z\notin K$.
+\end{itemize}
+
+Em ambos os casos, $xy^0z\notin K$. Como isso ocorre para qualquer decomposição que satisfaça as condições do lema, $K$ não é regular, contradizendo a hipótese de que $L_2$ seria regular. Portanto, $L_2$ é estritamente livre de contexto.
 
 % ============ 6. CONSIDERAÇÕES FINAIS ============
 \section{Considerações Finais}
