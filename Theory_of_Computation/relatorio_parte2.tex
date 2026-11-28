@@ -59,18 +59,18 @@
 
 Na Parte 1, modelamos a operação de um automóvel com câmbio manual como uma linguagem regular. Os estados do AFD representavam as etapas de partida, condução, frenagem e desligamento. Os símbolos descrevem comandos como pressionar a embreagem, acelerar e trocar de marcha.
 
-Nesta etapa, mantemos o fluxo de comandos e usamos a pilha para registrar o câmbio. O carro começa desligado e em ponto morto, que corresponde à pilha vazia. Cada subida à frente empilha um marcador $F$ e cada descida à frente remove um $F$. A ré usa o marcador $R$ e pode ser selecionada por \texttt{d} quando a pilha está vazia, nos estados que permitem engatar uma marcha.
+Nesta etapa, mantemos o fluxo de comandos e usamos a pilha para registrar o câmbio. O carro começa desligado e em ponto morto, que corresponde à pilha vazia. Cada subida de marcha empilha um marcador $F$ e cada descida de marcha remove um $F$. A ré usa o marcador $R$ e só pode ser selecionada por \texttt{d} a partir do neutro, ou seja, quando a pilha estiver vazia, nos estados que permitem engatar uma marcha.
 
 Para encerrar o percurso, o motorista deve voltar ao neutro antes de estacionar. O modelo não fixa um máximo de marchas, então permite qualquer quantidade de subidas. A pilha é utilizada para verificar o balanceamento entre subidas e descidas.
 
 \subsection{Marcha à ré}
 
-Removemos o símbolo \texttt{r}. Agora, \texttt{d} tem dois usos definidos pelo topo da pilha: com $F$, remove um marcador e desce uma marcha à frente; com a pilha vazia, empilha $R$ e seleciona a ré nos estados que permitem a troca. Como não há transição de \texttt{d} com $R$ no topo, a ré representa uma única marcha. O símbolo \texttt{s} remove $R$ e retorna ao neutro. A partir daí, outro \texttt{s} engata a primeira marcha.
+Outra mudança foi a remoção do símbolo \texttt{r}. Agora, \texttt{d} tem dois usos definidos pelo topo da pilha: com $F$, remove um marcador e desce uma marcha à frente; com a pilha vazia, empilha $R$ e seleciona a ré nos estados que permitem a troca. Como não há transição de \texttt{d} com $R$ no topo, não é possível descer mais marchas além da ré. O símbolo \texttt{s} remove $R$ e retorna ao neutro. A partir daí, outro \texttt{s} engata a primeira marcha.
 
 % ============ 2. ALFABETO ============
 \section{Alfabeto}
 
-Removemos os símbolos \texttt{n} e \texttt{r}: o primeiro representava uma ação explícita de colocar o câmbio em ponto morto; o segundo selecionava a ré. O neutro agora é identificado pela pilha vazia, e \texttt{d} também seleciona a ré quando a pilha está vazia nos estados que permitem essa troca. O alfabeto tem sete símbolos:
+Removemos os símbolos \texttt{n} e \texttt{r}: \texttt{n} representava uma ação explícita de colocar o câmbio em ponto morto, enquanto \texttt{r}selecionava a ré. O neutro agora é identificado pela pilha vazia, e \texttt{d} também seleciona a ré quando a pilha está vazia nos estados que permitem essa troca. Logo, o alfabeto agora tem sete símbolos
 
 \begin{center}
 \begin{tabular}{|c|l|p{8.2cm}|}
@@ -115,7 +115,7 @@ Definimos o autômato com pilha como $P=(\Sigma,Q,\delta,q_0,F_P,V)$, onde:
 
 \subsection{Operações da pilha}
 
-As operações abaixo valem para cada ocorrência de \texttt{s} ou \texttt{d} nos estados que permitem troca de marcha. As demais transições preservam a pilha. A leitura do topo de pilha consome o símbolo lido antes de escrever o novo conteúdo.
+As operações abaixo valem para cada ocorrência de \texttt{s} ou \texttt{d} nos estados que permitem troca de marcha. As demais transições preservam a pilha. A leitura do topo de pilha consome o símbolo lido antes de escrever o novo conteúdo
 
 \begin{center}
 \begin{tabular}{|c|c|c|p{6.5cm}|}
@@ -132,6 +132,7 @@ As operações abaixo valem para cada ocorrência de \texttt{s} ou \texttt{d} no
 \end{center}
 
 Assim, $F\to FF$ empilha um novo $F$ e repõe o $F$ anterior. O teste $?$ verifica se a pilha está vazia sem consumir marcador. As combinações não listadas não têm transição. O símbolo \texttt{d} remove $F$ quando há uma marcha à frente e empilha $R$ quando a pilha está vazia nos estados $q_2$, $q_8$, $q_9$ e $q_{12}$. Não há transição de \texttt{d} com $R$ no topo. Depois de \texttt{d s}, outro \texttt{s} empilha $F$ e seleciona a primeira marcha.
+
 
 \subsection{Controle finito}
 
@@ -187,7 +188,7 @@ O diagrama abaixo representa o AP. Feito no JFLAP com a notação vista em aula,
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=1.0\linewidth]{AP.png}
+    \includegraphics[width=1.0\linewidth]{AP1.png}
 \end{figure}
 
 % ============ 4. PALAVRAS E MUDANÇAS DE ACEITAÇÃO ============
@@ -212,15 +213,11 @@ Na Parte 1, a palavra
 \[
 w_{\mathrm{antigo}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;n\;m\;f\;e\;i
 \]
-era aceita. Ela engata a primeira e usa \texttt{n} para colocar o câmbio em ponto morto. Como a Parte 2 removeu \texttt{n} do alfabeto, essa palavra não pertence a $\Sigma_2^*$ nem a $L_2$. A nova linguagem representa o mesmo percurso com a descida explícita da primeira marcha:
+era aceita. Ela engata a primeira e usa \texttt{n} para colocar o câmbio em ponto morto. Como removemos \texttt{n} do alfabeto, essa palavra não pertence a $\Sigma_2^*$ nem a $L_2$. A nova linguagem representa o mesmo percurso com a descida explícita da primeira marcha:
 \[
 w_{\mathrm{neutro}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;d\;m\;f\;e\;i,
 \]
-que remove $F$ com \texttt{d} antes de estacionar. Essa nova palavra pertence a $L_2$.
-
-\subsection{Ré e retorno ao neutro}
-
-No neutro, \texttt{d} empilha $R$ e seleciona a ré; \texttt{s} remove $R$ e retorna ao neutro. Outro \texttt{s} empilha $F$ e seleciona a primeira marcha. A pilha percorre $\varepsilon\to R\to\varepsilon\to F$.
+que remove $F$ com \texttt{d} antes de estacionar. Essa nova palavra pertence a $L_2$. Isso nos dá mais versatilidade pois não precisamos ter diferentes símbolos para representar diferentes estados de um mesmo objeto, neste caso, o câmbio. Agora, podemos representar qualquer marcha engatada apenas com subidas e descidas do câmbio, não necessitando de símbolos que representam coisas como "colocar no neutro" ou "engatar marcha ré". Porém, é importante reiterar que estamos tratando as marchas como estados sequenciais aqui, o que na relidade pode ser um pouco diferente. Antes, exigiamos que houvesse uma transição explícita para o neutro (\textbf{n}) sempre que o carro fosse estacionar
 
 
 % ============ 5. NÃO REGULARIDADE ============
