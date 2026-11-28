@@ -199,29 +199,28 @@ Considere a palavra
 \[
 w_{\mathrm{nova}}=e\;i\;s\;m\;a\;e\;a\;e\;s\;e\;a\;a\;f\;e\;d\;d\;m\;f\;e\;i.
 \]
-O motorista liga o carro, engata a primeira, solta o freio de mão e inicia o movimento. Em seguida, pressiona a embreagem, sobe uma marcha e volta a acelerar. Durante a frenagem, pressiona a embreagem e desce duas marchas até o neutro; então estaciona e desliga o motor. A pilha percorre
+
+O motorista pressiona a embreagem, liga o carro, engata a primeira, solta o freio de mão, acelera e solta a embreagem. Em seguida, solta o acelerador, pressiona a embreagem, sobe uma marcha, solta a embreagem e volta a acelerar. Após, solta o acelerador e começa a frear. Durante a frenagem, pressiona a embreagem e desce duas marchas até o neutro Então, puxa o freio de mão, solta o freio, solta a embreagem, estaciona e desliga o motor. A pilha percorre
 \[
 \varepsilon\;\longrightarrow\;F\;\longrightarrow\;FF\;\longrightarrow\;F\;\longrightarrow\;\varepsilon.
 \]
-O AP aceita a palavra: o primeiro \texttt{s} empilha $F$, o segundo empilha outro $F$, e cada \texttt{d} remove um deles. Com a pilha vazia, o AP permite o estacionamento e o retorno ao estado final. O AFD da Parte 1 rejeita a palavra no primeiro \texttt{d}: após \texttt{e} durante a frenagem, ele está em $q_{11}$, que não possui transição por \texttt{d} (apenas por \texttt{e}, \texttt{f} e \texttt{n}).
+O AFD da Parte 1 rejeitava a palavra no segundo \texttt{s}, pois $q_3$ não tinha esse laço. O novo AP a aceita. Além disso, agora conseguimos controlar o estado de quando o carro está no ponto neutro a partir do estado pilha, não necessitando de palavras com a letra $n$, para $setar$ o ponto neutro, que agora é indicado pela pilha vazia.
 
 \subsection{Palavra antes aceita e agora rejeitada}
 
-Na Parte 1, o AFD aceitava a palavra
+Na Parte 1, a palavra
 \[
-w_{\mathrm{antiga}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;n\;m\;f\;e\;i.
+w_{\mathrm{antigo}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;n\;m\;f\;e\;i
 \]
-Nessa sequência, \texttt{n} colocava o câmbio em ponto morto antes do estacionamento. A Parte 2 removeu \texttt{n} do alfabeto, portanto $w_{\mathrm{antiga}}\notin\Sigma_2^*$ e, consequentemente, $w_{\mathrm{antiga}}\notin L_2$.
-
-O mesmo percurso usa agora a descida explícita da primeira marcha:
+era aceita. Ela engata a primeira e usa \texttt{n} para colocar o câmbio em ponto morto. A palavra não pertence a $\Sigma_2^*$, pois a Parte 2 removeu \texttt{n}; ela também não registra a descida da primeira marcha. A palavra correspondente a esse cenário na nova linguagem é
 \[
-w_{\mathrm{neutro}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;d\;m\;f\;e\;i.
+w_{\mathrm{neutro}}=e\;i\;s\;m\;a\;e\;a\;f\;e\;d\;m\;f\;e\;i,
 \]
-O símbolo \texttt{d} remove $F$ da pilha e leva o câmbio ao neutro, permitindo o estacionamento. Assim, a sequência antiga deixou de ser palavra da linguagem, enquanto sua nova codificação pertence a $L_2$.
+que remove $F$ com \texttt{d} antes de estacionar. Isso nos dá mais poder pois não precisamos ter diferentes símbolos para representar diferentes estados de um mesmo objeto, neste caso, o câmbio. Agora, podemos representar qualquer marcha engatada apenas com subidas e descidas desta, não necessitando de símbolos que representam coisas como "colocar no neutro".
 
 \subsection{Ré e retorno ao neutro}
 
-Com o câmbio no neutro, \texttt{r} empilha $R$ e seleciona a ré; o \texttt{s} seguinte remove $R$ e retorna ao neutro. Outro \texttt{s} empilha $F$ e seleciona a primeira marcha. A pilha percorre $\varepsilon\to R\to\varepsilon\to F$, conforme as transições do AP.
+A sequência \texttt{r s} leva a pilha de $\varepsilon$ para $R$ e depois retorna a $\varepsilon$. Outro \texttt{s} empilha $F$ e seleciona a primeira marcha. O motorista pode seguir ao desligamento depois de voltar ao neutro.
 
 
 % ============ 5. NÃO REGULARIDADE ============
