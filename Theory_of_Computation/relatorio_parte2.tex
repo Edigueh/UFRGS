@@ -70,7 +70,7 @@ Outra mudança foi a remoção do símbolo \texttt{r}. Agora, \texttt{d} tem doi
 % ============ 2. ALFABETO ============
 \section{Alfabeto}
 
-Removemos os símbolos \texttt{n} e \texttt{r}: \texttt{n} representava uma ação explícita de colocar o câmbio em ponto morto, enquanto \texttt{r}selecionava a ré. O neutro agora é identificado pela pilha vazia, e \texttt{d} também seleciona a ré quando a pilha está vazia nos estados que permitem essa troca. Logo, o alfabeto agora tem sete símbolos
+Removemos os símbolos \texttt{n} e \texttt{r}: \texttt{n} representava uma ação explícita de colocar o câmbio em ponto morto, enquanto \texttt{r} selecionava a ré. O neutro agora é identificado pela pilha vazia, e \texttt{d} também seleciona a ré quando a pilha está vazia nos estados que permitem essa troca. Logo, o alfabeto agora tem sete símbolos
 
 \begin{center}
 \begin{tabular}{|c|l|p{8.2cm}|}
@@ -90,7 +90,7 @@ Removemos os símbolos \texttt{n} e \texttt{r}: \texttt{n} representava uma aç�
 
 Formalmente,
 \[
-\Sigma = \{i,e,a,f,m,s,d\}, \qquad |\Sigma|=7.
+\Sigma_2 = \{i,e,a,f,m,s,d\}, \qquad |\Sigma_2|=7.
 \]
 
 % ============ 3. AUTÔMATO COM PILHA ============
@@ -100,12 +100,12 @@ O autômato ainda preserva os estados $q_0$ a $q_{14}$ da Parte 1. A pilha come�
 
 \subsection{Definição formal}
 
-Definimos o autômato com pilha como $P=(\Sigma,Q,\delta,q_0,F_P,V)$, onde:
+Definimos o autômato com pilha como $P=(\Sigma_2,Q,\delta,q_0,F_P,V)$, onde:
 \begin{itemize}
     \item $Q=\{q_0,q_1,\ldots,q_{14},q_f\}$;
     \item $V=\{F,R\}$;
     \item Estado inicial $q_0$, pilha inicial vazia e estados finais $F_P=\{q_f\}$;
-    \item $\delta:Q\times(\Sigma\cup\{\varepsilon,?\})\times(V\cup\{\varepsilon,?\})\to 2^{Q\times V^*}$ é a função parcial de transição;
+    \item $\delta:Q\times(\Sigma_2\cup\{\varepsilon,?\})\times(V\cup\{\varepsilon,?\})\to 2^{Q\times V^*}$ é a função parcial de transição;
     \item $\varepsilon$ indica ausência de leitura ou escrita;
     \item $?$ testa se a fita terminou, na posição de leitura da fita, ou se a pilha está vazia, na posição de leitura da pilha. $?$ não pertence ao alfabeto da linguagem;
 
