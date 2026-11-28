@@ -256,8 +256,10 @@ Em ambos os casos, $xy^0z\notin K$. Como isso ocorre para qualquer decomposiçã
 % ============ 6. CONSIDERAÇÕES FINAIS ============
 \section{Considerações Finais}
 
-O relatório mantém o cenário da Parte 1 e representa o neutro pela pilha vazia. Os marcadores $F$ contam as subidas de marcha à frente; $R$ representa a ré. A pilha inicia vazia e não tem limite fixo de tamanho.
+Nesta etapa, preservamos o cenário de operação de um veículo com câmbio manual e acrescentamos ao controle da ordem dos comandos uma memória para registrar as marchas. O autômato com pilha utiliza marcadores $F$ para as marchas à frente e $R$ para a ré, enquanto a pilha vazia representa o neutro. Para aceitar um percurso, o AP exige o retorno ao neutro e o encerramento da operação com toda a entrada consumida.
 
-O AP mostra que $L_2$ é livre de contexto. O Lema do Bombeamento prova que o balanceamento de subidas e descidas torna $L_2$ não regular. Como o modelo permite qualquer número de subidas, a linguagem contém infinitas palavras.
+Com a remoção dos símbolos \texttt{n} e \texttt{r}, passamos a representar as mudanças do câmbio por \texttt{s} e \texttt{d}, conforme o conteúdo da pilha e o estado de controle. O alfabeto resultante possui sete símbolos, atendendo ao mínimo exigido. Os exemplos de palavras mostram as mudanças de aceitação: a nova linguagem permite descer marchas durante a frenagem até alcançar o neutro, mas rejeita palavras da etapa anterior que utilizam o símbolo \texttt{n}.
+
+O AP estabelece que $L_2$ é livre de contexto, e a prova pelo Lema do Bombeamento para linguagens regulares demonstra sua não regularidade. Assim, obtivemos uma linguagem estritamente livre de contexto. A família $K\subseteq L_2$ contém uma palavra distinta para cada $n\geq 1$, garantindo que a linguagem seja infinita. A ausência de um limite fixo de marchas é uma abstração do cenário: ela permite exigir o balanceamento de quantidades arbitrariamente grandes de subidas e descidas, que um autômato finito não consegue verificar.
 
 \end{document}
