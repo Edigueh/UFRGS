@@ -52,9 +52,22 @@ def reconhece(palavra):
 
 
 class TestGerador(unittest.TestCase):
+    def test_ap_deterministico(self):
+        for estado in {t[0] for t in TRANSICOES}:
+            for simbolo in 'ieafmsd?':
+                for topo in ('?', 'F', 'R'):
+                    with self.subTest(estado=estado, simbolo=simbolo, topo=topo):
+                        habilitadas = [
+                            t for t in TRANSICOES
+                            if t[0] == estado and t[2] in (simbolo, 'ε')
+                            and t[3] in (topo, 'ε')
+                        ]
+                        self.assertLessEqual(len(habilitadas), 1)
+
     def test_exemplos_do_relatorio_e_re(self):
         for palavra in ('', 'ee', 'eismaeaeseaafeddmfei',
-                        'eismaeafedmfei', 'eidsei', 'eidmaeafesmfei'):
+                        'eismaeafedmfei', 'eidsei', 'eidmaeafesmfei',
+                        'eismaeafeddsmfei', 'eismaeafedmmsdmfei'):
             with self.subTest(palavra=palavra):
                 self.assertTrue(reconhece(palavra))
         for palavra in ('eismaeafenmfei', 'eismaeaeseaafedmfei',

@@ -100,12 +100,12 @@ O autômato ainda preserva os estados $q_0$ a $q_{14}$ da Parte 1. A pilha come�
 
 \subsection{Definição formal}
 
-Definimos o autômato com pilha como $P=(\Sigma_2,Q,\delta,q_0,F_P,V)$, onde:
+Definimos o autômato com pilha determinístico como $P=(\Sigma_2,Q,\delta,q_0,F_P,V)$, onde:
 \begin{itemize}
     \item $Q=\{q_0,q_1,\ldots,q_{14},q_f\}$;
     \item $V=\{F,R\}$;
     \item Estado inicial $q_0$, pilha inicial vazia e estados finais $F_P=\{q_f\}$;
-    \item $\delta:Q\times(\Sigma_2\cup\{\varepsilon,?\})\times(V\cup\{\varepsilon,?\})\to 2^{Q\times V^*}$ é a função parcial de transição;
+    \item $\delta:Q\times(\Sigma_2\cup\{?\})\times(V\cup\{\varepsilon,?\})\to 2^{Q\times V^*}$ é a função parcial de transição;
     \item $\varepsilon$ indica ausência de leitura ou escrita;
     \item $?$ testa se a fita terminou, na posição de leitura da fita, ou se a pilha está vazia, na posição de leitura da pilha. $?$ não pertence ao alfabeto da linguagem;
 
@@ -131,12 +131,12 @@ As operações abaixo valem para cada ocorrência de \texttt{s} ou \texttt{d} no
 \end{tabular}
 \end{center}
 
-Assim, $F\to FF$ empilha um novo $F$ e repõe o $F$ anterior. O teste $?$ verifica se a pilha está vazia sem consumir marcador. As combinações não listadas não têm transição. O símbolo \texttt{d} remove $F$ quando há uma marcha à frente e empilha $R$ quando a pilha está vazia nos estados $q_2$, $q_8$, $q_9$ e $q_{12}$. Não há transição de \texttt{d} com $R$ no topo. Depois de \texttt{d s}, outro \texttt{s} empilha $F$ e seleciona a primeira marcha.
+Assim, $F\to FF$ empilha um novo $F$ e repõe o $F$ anterior. O teste $?$ verifica se a pilha está vazia sem consumir marcador. As combinações não listadas não têm transição. O símbolo \texttt{d} remove $F$ quando há uma marcha à frente e empilha $R$ quando a pilha está vazia nos estados $q_2$, $q_8$, $q_9$, $q_{11}$ e $q_{12}$. Não há transição de \texttt{d} com $R$ no topo. Depois de \texttt{d s}, outro \texttt{s} empilha $F$ e seleciona a primeira marcha.
 
 
 \subsection{Controle finito}
 
-A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ significa ler e remover o topo $A$ e escrever $\alpha$; $\varepsilon\to\varepsilon$ significa não ler nem escrever na pilha, não consumindo um símbolo da fita. O teste $?\to\varepsilon$ exige pilha vazia. As trocas usam as operações detalhadas na tabela anterior.
+A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ significa ler e remover o topo $A$ e escrever $\alpha$; $\varepsilon\to\varepsilon$ significa não ler nem escrever na pilha. O símbolo consumido da fita é indicado na coluna ``Lê''. O teste $?\to\varepsilon$ exige pilha vazia. As trocas usam as operações detalhadas na tabela anterior.
 
 \begin{center}
 \small
@@ -170,9 +170,9 @@ A tabela reúne as transições de controle. Na coluna da pilha, $A\to\alpha$ si
     $q_{10}$ & \texttt{e} & $q_{11}$ & $\varepsilon\to\varepsilon$ & Pressiona a embreagem durante a frenagem. \\
     $q_{11}$ & \texttt{e} & $q_{10}$ & $\varepsilon\to\varepsilon$ & Solta a embreagem. \\
     $q_{11}$ & \texttt{f} & $q_8$ & $F\to F$ ou $R\to R$ & Retoma a condução após a frenagem. \\
-    $q_{11}$ & \texttt{d} & $q_{11}$ & $F\to\varepsilon$ & Desce marchas enquanto freia. \\
+    $q_{11}$ & \texttt{d} & $q_{11}$ & $F\to\varepsilon$ ou $?\to R$ & Desce uma marcha ou engata a ré a partir do neutro enquanto freia. \\
     $q_{11}$ & \texttt{s} & $q_{11}$ & Aplica a operação de \texttt{s} da tabela da pilha & Sai da ré, sobe uma marcha ou engata a primeira. \\
-    $q_{11}$ & $\varepsilon$ & $q_{12}$ & $?\to\varepsilon$ & Prossegue ao estacionamento em neutro. \\
+    $q_{11}$ & \texttt{m} & $q_{13}$ & $?\to\varepsilon$ & Puxa o freio de mão em neutro e estaciona. \\
     $q_{12}$ & \texttt{s,d} & $q_{11}$ & \texttt{s}: $?\to F$; \texttt{d}: $?\to R$ & Seleciona uma marcha para retomar. \\
     $q_{12}$ & \texttt{m} & $q_{13}$ & $?\to\varepsilon$ & Puxa o freio de mão em neutro. \\
     $q_{13}$ & \texttt{m} & $q_{12}$ & $?\to\varepsilon$ & Solta o freio de mão. \\
@@ -230,7 +230,7 @@ Isolamos por interseção os percursos cuja variação é o número de subidas e
 \[
 \mathcal{R}=\left\{\texttt{eismaeae}\,\texttt{s}^{k}\,\texttt{eaafe}\,\texttt{d}^{\ell}\,\texttt{mfei}\mid k\geq 1,\;\ell\geq 0\right\}.
 \]
-Após ler o prefixo \texttt{eismaeae}, o AP está em $q_8$ com um marcador $F$ na pilha: a ocorrência de \texttt{s} no prefixo engata a primeira marcha. O bloco $\texttt{s}^k$, com $k\geq 1$, leva a $q_9$ com $F^{k+1}$ na pilha, porém para ler \texttt{mfei} e encerrar o percurso, é necessário passar de $q_{11}$ a $q_{12}$ com a pilha vazia. Assim, são necessárias $k+1$ descidas que consumam os $F^{k+1}$ da pilha. Uma descida adicional a partir de $q_{12}$ deixaria $R$ na pilha, sem nenhum \texttt{s} posterior para removê-lo. Assim, considere a seguinte linguagem,
+Após ler o prefixo \texttt{eismaeae}, o AP está em $q_8$ com um marcador $F$ na pilha: a ocorrência de \texttt{s} no prefixo engata a primeira marcha. O bloco $\texttt{s}^k$, com $k\geq 1$, leva a $q_9$ com $F^{k+1}$ na pilha, porém para ler \texttt{mfei} e encerrar o percurso, é necessário passar de $q_{11}$ diretamente a $q_{13}$ por \texttt{m} com a pilha vazia. Assim, são necessárias $k+1$ descidas que consumam os $F^{k+1}$ da pilha. Uma descida adicional em $q_{11}$ deixaria $R$ na pilha, impedindo a leitura de \texttt{m}, sem nenhum \texttt{s} posterior para removê-lo. Assim, considere a seguinte linguagem,
 \[
 K=L_2\cap\mathcal{R}=\left\{\texttt{eismaeae}\,\texttt{s}^{n}\,\texttt{eaafe}\,\texttt{d}^{n+1}\,\texttt{mfei}\mid n\geq 1\right\}.
 \]

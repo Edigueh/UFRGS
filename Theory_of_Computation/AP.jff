@@ -287,8 +287,13 @@
 		</transition>
 		<transition>
 			<from>11</from>
-			<to>12</to>
-			<read>ε,?,ε</read>
+			<to>11</to>
+			<read>d,?,R</read>
+		</transition>
+		<transition>
+			<from>11</from>
+			<to>13</to>
+			<read>m,?,ε</read>
 		</transition>
 		<transition>
 			<from>4</from>
