@@ -23,11 +23,11 @@
 
 ### Stage 3
 
-- [ ] Databases 🔄
-- [ ] Software Development 🔄
+- [X] Databases
+- [X] Software Development
 - [X] Project & Analysis of Algorithms I
-- [ ] Digital Circuits Project 🔄
-- [ ] Theory of Computation I 🔄
+- [X] Digital Circuits Project
+- [X] Theory of Computation I
 
 ### Stage 4
 
