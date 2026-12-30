@@ -12,10 +12,10 @@ using namespace std;
 #define loop(it, start, end) for(int it = start; it < end; it++)
 
 void solve() {
-    
+
 }
 
-int main(void) {
+int32_t main(void) {
     ios::sync_with_stdio(false);
     cin.tie(NULL);
 
